@@ -1,6 +1,8 @@
 package entity.financeiro;
 
-class Carteira {
+import java.util.List;
+
+public class Carteira {
     private int id;
     private double saldoTotal;
     private String estrategia;
@@ -8,6 +10,14 @@ class Carteira {
 
     public Carteira() {
         this.ativos = new java.util.ArrayList<>();
+    }
+
+    public List<Ativo> getAtivos() {
+        return ativos;
+    }
+
+    public int getId() {
+        return id;
     }
 
     public void adicionarAtivo(Ativo ativo) {

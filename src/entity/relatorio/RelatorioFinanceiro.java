@@ -1,6 +1,7 @@
 package entity.relatorio;
 
 import java.time.LocalDate;
+import java.util.List;
 
 public class RelatorioFinanceiro {
     private int id;
@@ -59,5 +60,15 @@ public class RelatorioFinanceiro {
                 ", dataFim=" + dataFim +
                 ", conteudo='" + conteudo + '\'' +
                 '}';
+    }
+
+    public void exportarTXT(List<String> linhas) {
+        try {
+            java.nio.file.Path caminho = java.nio.file.Paths.get("relatorio_financeiro.txt");
+            java.nio.file.Files.write(caminho, linhas);
+            System.out.println("📄 Relatório gerado em relatorio_financeiro.txt");
+        } catch (Exception e) {
+            System.out.println("Erro ao gerar arquivo: " + e.getMessage());
+        }
     }
 }

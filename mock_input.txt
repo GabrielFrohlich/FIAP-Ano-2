@@ -1,0 +1,38 @@
+1
+Gabriel Souza
+gabriel.souza@gmail.com
+senha123
+11122233344
+
+1
+Mariana Oliveira
+mariana.oli@gmail.com
+m@r1Ana
+55544433322
+
+1
+Ricardo Mendes
+ricardo.mendes@hotmail.com
+pass789
+99988877766
+
+2
+TechPlus Solutions
+contato@techplus.com
+tpadmin
+12345678000199
+TechPlus Solutions LTDA
+
+2
+AgroNova Brasil
+suporte@agronova.com.br
+agro2024
+55443322000111
+AgroNova do Brasil S/A
+
+2
+Infinity Logistics
+billing@infinitylog.com
+ILsecure!
+99887766000155
+Infinity Logistics Transportes LTDA

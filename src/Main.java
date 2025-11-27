@@ -1,67 +1,109 @@
+import entity.financeiro.Ativo;
+import entity.financeiro.Carteira;
+import entity.relatorio.RelatorioFinanceiro;
+import entity.relatorio.RelatorioService;
 import entity.usuarios.PessoaFisica;
 import entity.usuarios.PessoaJuridica;
+import entity.usuarios.UserPortfolioMap;
+import entity.usuarios.UserRepository;
 import entity.usuarios.Usuario;
-import exception.NotValidIdentityException;
 
+import java.io.File;
+import java.io.FileNotFoundException;
+import java.time.LocalDate;
 import java.util.Scanner;
 
 public class Main {
+
     public static void main(String[] args) {
-        Scanner sc = new Scanner(System.in);
 
-        System.out.println("=== Cadastro de Usuário ===");
-        System.out.println("1 - Pessoa Física");
-        System.out.println("2 - Pessoa Jurídica");
-        System.out.print("Escolha o tipo de usuário: ");
-        int tipo = sc.nextInt();
+        File arquivoInput = new File("mock_input.txt");
 
-        sc.nextLine();
-
+        Scanner sc;
         try {
-            System.out.print("Nome: ");
-            String nome = sc.nextLine();
+            sc = new Scanner(arquivoInput);
+        } catch (FileNotFoundException e) {
+            System.err.println("⚠ Arquivo mock_input.txt não encontrado!");
+            return;
+        }
 
-            System.out.print("Email: ");
-            String email = sc.nextLine();
+        UserRepository repo = new UserRepository();
+        UserPortfolioMap userCarteiras = new UserPortfolioMap();
 
-            System.out.print("Senha: ");
-            String senha = sc.nextLine();
+        System.out.println("=== Cadastro de Usuários via Arquivo ===");
 
-            Usuario usuario = null;
+        while (sc.hasNextLine()) {
 
-            if (tipo == 1) {
-                System.out.print("CPF (###.###.###-## ou apenas números): ");
-                String cpf = sc.nextLine();
-                usuario = new PessoaFisica(1, nome, email, senha, cpf);
+            try {
+                if (!sc.hasNextLine()) break;
+                String tipoStr = sc.nextLine().trim();
+                if (tipoStr.isEmpty()) continue;
 
-            } else if (tipo == 2) {
-                System.out.print("CNPJ (##.###.###/####-## ou apenas números): ");
-                String cnpj = sc.nextLine();
-                System.out.print("Razão Social: ");
-                String razao = sc.nextLine();
-                usuario = new PessoaJuridica(2, nome, email, senha, cnpj, razao);
-            } else {
-                System.out.println("Opção inválida.");
-                return;
+                int tipo = Integer.parseInt(tipoStr);
+
+                if (!sc.hasNextLine()) break;
+                String nome = sc.nextLine();
+
+                if (!sc.hasNextLine()) break;
+                String email = sc.nextLine();
+
+                if (!sc.hasNextLine()) break;
+                String senha = sc.nextLine();
+
+                Usuario usuario = null;
+
+                if (tipo == 1) {
+                    if (!sc.hasNextLine()) break;
+                    String cpf = sc.nextLine();
+                    usuario = new PessoaFisica(1, nome, email, senha, cpf);
+
+                } else if (tipo == 2) {
+                    if (!sc.hasNextLine()) break;
+                    String cnpj = sc.nextLine();
+
+                    if (!sc.hasNextLine()) break;
+                    String razao = sc.nextLine();
+
+                    usuario = new PessoaJuridica(2, nome, email, senha, cnpj, razao);
+
+                } else {
+                    System.err.println("⚠ Tipo inválido. Pulando...");
+                    continue;
+                }
+
+                repo.adicionarUsuario(usuario);
+
+                Carteira carteira = new Carteira();
+                carteira.adicionarAtivo(new Ativo(1, "Petrobras", "PETR4", 37.50));
+                carteira.adicionarAtivo(new Ativo(2, "Vale", "VALE3", 62.80));
+                userCarteiras.addCarteira(usuario, carteira);
+
+                System.out.println("Usuário lido: " + nome);
+
+            } catch (Exception e) {
+                System.err.println("⚠ Erro ao processar usuário: " + e.getMessage());
             }
-
-            System.out.println("\n✅ Usuário criado com sucesso: " + usuario.getNome());
-
-            System.out.print("\nDigite novamente a identidade para autenticação: ");
-            String identidade = sc.nextLine();
-            System.out.print("Digite a senha: ");
-            String senhaTeste = sc.nextLine();
-
-            if (usuario.autenticar(identidade, senhaTeste)) {
-                System.out.println("🔐 Autenticação bem-sucedida!");
-            } else {
-                System.out.println("❌ Falha na autenticação.");
-            }
-
-        } catch (NotValidIdentityException e) {
-            System.err.println("⚠️ Erro: " + e.getMessage());
         }
 
         sc.close();
+
+        try {
+            RelatorioService service = new RelatorioService();
+            var linhasRelatorio = service.gerarLinhasRelatorio(userCarteiras.getMapa());
+
+            RelatorioFinanceiro rf = new RelatorioFinanceiro(
+                    1,
+                    LocalDate.now().minusDays(7),
+                    LocalDate.now(),
+                    "Relatório contendo carteiras e ativos."
+            );
+
+            rf.exportarTXT(linhasRelatorio);
+
+            System.out.println("\nRelatório final gerado ✔");
+
+        } catch (Exception e) {
+            System.err.println("Erro ao gerar relatório: " + e.getMessage());
+        }
     }
 }
